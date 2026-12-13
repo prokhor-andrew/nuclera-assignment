@@ -2,6 +2,10 @@ package com.nuclera.backend.experiment.domain;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * The sequence design criteria from the exercise.
@@ -17,12 +21,24 @@ public final class SequenceDesign {
 	public static final int MIN_MIDDLE_LENGTH = 2;
 	public static final int MAX_MIDDLE_LENGTH = 9;
 
+	/** IUPAC one-letter codes: the 20 standard amino acids plus B, Z and X. */
+	public static final String AMINO_ACIDS = "ACDEFGHIKLMNPQRSTVWYBZX";
+
 	private SequenceDesign() {
 	}
 
-	/** Checks sequences against every rule and reports all violations. */
+	/** Removes all whitespace and uppercases, so "mkta yia" becomes "MKTAYIA". */
+	public static String normalize(String sequence) {
+		return sequence.replaceAll("\\s+", "").toUpperCase(Locale.ROOT);
+	}
+
+	/** Checks already-normalized sequences against every rule and reports all violations. */
 	public static SequenceAnalysis analyze(List<String> sequences) {
 		List<Violation> violations = new ArrayList<>();
+		for (int i = 0; i < sequences.size(); i++) {
+			invalidAminoAcids(sequences.get(i), i).ifPresent(violations::add);
+		}
+
 		int prefixLength = commonPrefixLength(sequences);
 		int postfixLength = commonPostfixLength(sequences, prefixLength);
 		String commonPrefix = sequences.isEmpty() ? "" : sequences.getFirst().substring(0, prefixLength);
@@ -62,6 +78,24 @@ public final class SequenceDesign {
 		}
 
 		return new SequenceAnalysis(commonPrefix, commonPostfix, analyzed, violations);
+	}
+
+	private static Optional<Violation> invalidAminoAcids(String sequence, int index) {
+		Set<Character> invalid = new TreeSet<>();
+		for (char c : sequence.toCharArray()) {
+			if (AMINO_ACIDS.indexOf(c) < 0) {
+				invalid.add(c);
+			}
+		}
+		if (invalid.isEmpty()) {
+			return Optional.empty();
+		}
+		return Optional.of(new Violation(ViolationCode.INVALID_AMINO_ACID,
+				"Sequence %d contains %s, which %s.".formatted(
+						index + 1,
+						String.join(", ", invalid.stream().map(c -> "'" + c + "'").toList()),
+						invalid.size() == 1 ? "is not an amino acid code" : "are not amino acid codes"),
+				index));
 	}
 
 	private static int commonPrefixLength(List<String> sequences) {

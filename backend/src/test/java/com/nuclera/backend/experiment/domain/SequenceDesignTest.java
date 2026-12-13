@@ -170,4 +170,34 @@ class SequenceDesignTest {
 					.satisfies(v -> assertThat(v.code()).isEqualTo(ViolationCode.MIDDLE_TOO_SHORT));
 		}
 	}
+
+	@Nested
+	class AminoAcids {
+
+		@Test
+		void rejectsLettersThatAreNotAminoAcids() {
+			List<String> sequences = new ArrayList<>(ACCEPTED_EXAMPLE);
+			sequences.set(2, "MKTAYIAJOUJGSKLEA");
+
+			SequenceAnalysis analysis = SequenceDesign.analyze(sequences);
+
+			assertThat(analysis.violations()).singleElement().satisfies(v -> {
+				assertThat(v.code()).isEqualTo(ViolationCode.INVALID_AMINO_ACID);
+				assertThat(v.sequenceIndex()).isEqualTo(2);
+				assertThat(v.message()).isEqualTo("Sequence 3 contains 'J', 'O', 'U', which are not amino acid codes.");
+			});
+		}
+
+		@Test
+		void acceptsAmbiguityCodes() {
+			List<String> sequences = ACCEPTED_EXAMPLE.stream().map(s -> s.replace("VRNDQ", "BZXBZ")).toList();
+
+			assertThat(SequenceDesign.analyze(sequences).accepted()).isTrue();
+		}
+
+		@Test
+		void normalizeRemovesWhitespaceAndUppercases() {
+			assertThat(SequenceDesign.normalize("  mkta yia\tvrn\n")).isEqualTo("MKTAYIAVRN");
+		}
+	}
 }
