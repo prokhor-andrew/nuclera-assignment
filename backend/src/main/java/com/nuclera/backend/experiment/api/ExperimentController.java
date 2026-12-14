@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.nuclera.backend.experiment.CursorPage;
 import com.nuclera.backend.experiment.Experiment;
 import com.nuclera.backend.experiment.ExperimentService;
+import com.nuclera.backend.experiment.domain.SequenceAnalysis;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -50,6 +51,11 @@ public class ExperimentController {
 		Experiment experiment = service.create(request.name(), request.sequences());
 		return ResponseEntity.created(URI.create("/api/experiments/" + experiment.id()))
 				.body(ExperimentResponse.from(experiment));
+	}
+
+	@PostMapping("/validate")
+	public SequenceAnalysis validate(@Valid @RequestBody SequencesRequest request) {
+		return service.validate(request.sequences());
 	}
 
 	@DeleteMapping("/{id}")
