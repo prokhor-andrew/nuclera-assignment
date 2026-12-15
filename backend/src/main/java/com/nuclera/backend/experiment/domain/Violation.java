@@ -1,5 +1,7 @@
 package com.nuclera.backend.experiment.domain;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * One broken design rule.
  *
@@ -9,5 +11,5 @@ package com.nuclera.backend.experiment.domain;
 public record Violation(
 		ViolationCode code,
 		String message,
-		Integer sequenceIndex) {
+		@Schema(types = { "integer", "null" }, format = "int32") Integer sequenceIndex) {
 }

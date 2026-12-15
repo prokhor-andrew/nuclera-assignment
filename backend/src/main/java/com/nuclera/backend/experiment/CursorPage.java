@@ -3,6 +3,8 @@ package com.nuclera.backend.experiment;
 import java.util.List;
 import java.util.function.Function;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * One page of results, newest first.
  *
@@ -10,7 +12,7 @@ import java.util.function.Function;
  */
 public record CursorPage<T>(
 		List<T> items,
-		Long nextCursor) {
+		@Schema(types = { "integer", "null" }, format = "int64") Long nextCursor) {
 
 	public CursorPage {
 		items = List.copyOf(items);
